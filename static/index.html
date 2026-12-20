@@ -1,0 +1,476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AuthGuard — Secure Authentication, Validation, 2FA, and Real-Time Security Alerting System">
+  <title>AuthGuard — Authentication Security System</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <!-- Auth View (shown when signed out) -->
+  <div id="auth-view" class="auth-layout">
+    <section class="auth-hero" aria-label="AuthGuard security overview">
+      <div class="brand-row">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <span class="brand-name">AuthGuard</span>
+          <span class="brand-tag">Authentication Security</span>
+        </div>
+      </div>
+
+      <h1 class="hero-title">Hardened login protection with real-time threat alerts.</h1>
+      <p class="hero-subtitle">
+        Defending web applications against weak credentials, brute-force attacks, SQL injection,
+        and unauthorized session hijacking through layered, OWASP-aligned authentication controls.
+      </p>
+
+      <div class="control-grid">
+        <div class="control-chip">
+          <span class="chip-dot chip-green"></span>
+          <div>
+            <strong>Salted scrypt Hashing</strong>
+            <small>Memory-hard KDF + constant-time verify</small>
+          </div>
+        </div>
+        <div class="control-chip">
+          <span class="chip-dot chip-blue"></span>
+          <div>
+            <strong>Brute-Force Lockout</strong>
+            <small>Auto-lock after 5 failed attempts + rate limit</small>
+          </div>
+        </div>
+        <div class="control-chip">
+          <span class="chip-dot chip-amber"></span>
+          <div>
+            <strong>TOTP Two-Factor (2FA)</strong>
+            <small>RFC 6238 6-digit authenticator verification</small>
+          </div>
+        </div>
+        <div class="control-chip">
+          <span class="chip-dot chip-red"></span>
+          <div>
+            <strong>Real-Time Alert Engine</strong>
+            <small>SQLi/XSS detection, SIEM log &amp; audit trail</small>
+          </div>
+        </div>
+      </div>
+
+      <div class="demo-card">
+        <div class="demo-card-header">
+          <span>Internship Demo Credentials</span>
+          <span class="badge badge-info">Local Sandbox</span>
+        </div>
+        <div class="demo-row">
+          <div>
+            <div class="demo-role">Admin (Full SOC &amp; DB Inspector)</div>
+            <code class="mono-sm">admin@authguard.local / Admin@Guard2026!</code>
+          </div>
+          <button type="button" class="btn btn-xs btn-ghost-light" id="fill-admin-btn">Fill</button>
+        </div>
+        <div class="demo-row">
+          <div>
+            <div class="demo-role">Standard User (Test 2FA in Settings)</div>
+            <code class="mono-sm">swaraj@authguard.local / Swaraj@Sec2026!</code>
+          </div>
+          <button type="button" class="btn btn-xs btn-ghost-light" id="fill-user-btn">Fill</button>
+        </div>
+      </div>
+
+      <div class="hero-footer">
+        <span>Cyber Security Internship Final Project</span>
+        <span>Python Stdlib &bull; SQLite WAL &bull; Zero External Runtime Deps</span>
+      </div>
+    </section>
+
+    <main class="auth-panel">
+      <div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button type="button" role="tab" id="tab-login" class="auth-tab active" aria-selected="true" aria-controls="login-form">Sign In</button>
+          <button type="button" role="tab" id="tab-register" class="auth-tab" aria-selected="false" aria-controls="register-form">Create Account</button>
+        </div>
+
+        <div id="auth-banner" class="banner hidden" role="alert" aria-live="polite"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" class="auth-form" novalidate>
+          <div class="form-heading">
+            <h2>Welcome back</h2>
+            <p>Sign in with your verified credentials to access the security portal.</p>
+          </div>
+
+          <div class="field">
+            <label for="login-identifier">Username or Email</label>
+            <input id="login-identifier" name="identifier" type="text" autocomplete="username" placeholder="e.g. admin@authguard.local" required>
+          </div>
+
+          <div class="field">
+            <label for="login-password">Password</label>
+            <div class="password-wrap">
+              <input id="login-password" name="password" type="password" autocomplete="current-password" placeholder="Enter your password" required>
+              <button type="button" class="toggle-pw" data-target="login-password" aria-label="Toggle password visibility">Show</button>
+            </div>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="login-submit-btn">
+            Sign In Securely
+          </button>
+
+          <p class="security-note">
+            Protected by sliding-window rate limiting, 5-attempt automatic lockout, and SHA-256 hashed HttpOnly sessions.
+          </p>
+        </form>
+
+        <!-- MFA Challenge Form -->
+        <form id="mfa-form" class="auth-form hidden" novalidate>
+          <div class="form-heading">
+            <span class="badge badge-info">Step 2 of 2</span>
+            <h2>Two-Factor Verification</h2>
+            <p>Enter the 6-digit TOTP code generated by your authenticator app.</p>
+          </div>
+
+          <div class="field">
+            <label for="mfa-code">6-Digit Verification Code</label>
+            <input id="mfa-code" name="code" type="text" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000" class="code-input" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="mfa-submit-btn">Verify &amp; Continue</button>
+          <button type="button" class="btn btn-secondary btn-block" id="mfa-cancel-btn">Back to Sign In</button>
+          <p class="security-note">
+            TOTP codes rotate every 30 seconds — use a fresh code from your authenticator app (with the PC and phone clocks in sync). The one-time preview code from setup expires quickly.
+          </p>
+        </form>
+
+        <!-- Registration Form -->
+        <form id="register-form" class="auth-form hidden" novalidate>
+          <div class="form-heading">
+            <h2>Create a protected account</h2>
+            <p>All inputs are validated server-side and passwords are salted &amp; hashed with scrypt.</p>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="reg-fullname">Full Name</label>
+              <input id="reg-fullname" name="full_name" type="text" autocomplete="name" placeholder="Swaraj Kulkarni" required>
+            </div>
+            <div class="field">
+              <label for="reg-username">Username</label>
+              <input id="reg-username" name="username" type="text" autocomplete="username" placeholder="swaraj_sec" required>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="reg-email">Email Address</label>
+            <input id="reg-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </div>
+
+          <div class="field">
+            <label for="reg-password">Strong Password</label>
+            <div class="password-wrap">
+              <input id="reg-password" name="password" type="password" autocomplete="new-password" placeholder="Min. 10 chars, mixed case, number &amp; symbol" required>
+              <button type="button" class="toggle-pw" data-target="reg-password" aria-label="Toggle password visibility">Show</button>
+            </div>
+            <div class="strength-meter" aria-live="polite">
+              <div class="strength-bar-track">
+                <div id="reg-strength-bar" class="strength-bar-fill"></div>
+              </div>
+              <div class="strength-meta">
+                <span id="reg-strength-label">Enter a password</span>
+                <span id="reg-strength-entropy" class="mono-sm">0 bits</span>
+              </div>
+              <ul id="reg-policy-list" class="policy-checklist">
+                <li data-check="min_length">10+ characters</li>
+                <li data-check="uppercase">Uppercase (A-Z)</li>
+                <li data-check="lowercase">Lowercase (a-z)</li>
+                <li data-check="digit">Number (0-9)</li>
+                <li data-check="special">Symbol (!@#$)</li>
+                <li data-check="not_common">Not breached/common</li>
+                <li data-check="no_personal_info">No username/email</li>
+                <li data-check="no_repeat">No 4+ repeats</li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="field">
+            <label for="reg-confirm">Confirm Password</label>
+            <input id="reg-confirm" name="confirm_password" type="password" autocomplete="new-password" placeholder="Re-enter password" required>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-block" id="register-submit-btn">
+            Register Protected Account
+          </button>
+        </form>
+      </div>
+    </main>
+  </div>
+
+  <!-- Authenticated App Shell -->
+  <div id="app-view" class="app-shell hidden">
+    <aside class="sidebar" aria-label="Primary navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark brand-mark-sm" aria-hidden="true">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            <path d="m9 12 2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <span class="sidebar-title">AuthGuard</span>
+          <span class="sidebar-sub">SOC Console v1.0</span>
+        </div>
+      </div>
+
+      <nav class="side-nav" id="side-nav">
+        <button type="button" class="nav-item active" data-view="overview">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="9" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="12" width="7" height="9" rx="1"/><rect x="3" y="16" width="7" height="5" rx="1"/></svg>
+          <span>Overview</span>
+        </button>
+        <button type="button" class="nav-item" data-view="alerts">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+          <span>Security Alerts</span>
+          <span id="nav-alert-badge" class="nav-badge hidden">0</span>
+        </button>
+        <button type="button" class="nav-item" data-view="audit">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h6"/></svg>
+          <span>Audit Logs</span>
+        </button>
+        <button type="button" class="nav-item" data-view="sessions">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+          <span>Active Sessions</span>
+        </button>
+        <button type="button" class="nav-item" data-view="settings">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <span>Security Settings</span>
+        </button>
+        <button type="button" class="nav-item admin-only hidden" data-view="backend">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+          <span>Backend &amp; Users</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-user">
+        <div class="user-avatar" id="user-avatar">A</div>
+        <div class="user-meta">
+          <div id="user-display-name" class="user-name">User</div>
+          <div id="user-display-role" class="user-role">role</div>
+        </div>
+        <button type="button" class="icon-btn" id="logout-btn" title="Sign Out" aria-label="Sign out">
+          <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+        </button>
+      </div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div>
+          <h1 id="page-title" class="page-title">Security Overview</h1>
+          <p id="page-subtitle" class="page-subtitle">Real-time authentication health, active alerts, and hardening posture.</p>
+        </div>
+        <div class="topbar-actions">
+          <span class="status-pill"><span class="status-dot"></span> Protection Active</span>
+          <button type="button" class="btn btn-secondary btn-sm" id="refresh-btn">Refresh Data</button>
+        </div>
+      </header>
+
+      <div id="app-toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+      <!-- View: Overview -->
+      <section id="view-overview" class="page-section">
+        <div class="kpi-grid" id="kpi-grid"></div>
+
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2>Recent Security Alerts</h2>
+              <button type="button" class="link-btn" data-jump="alerts">View all alerts &rarr;</button>
+            </div>
+            <div id="overview-alerts-list" class="alert-list-compact"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Security Posture &amp; Recommendations</h2>
+              <span id="posture-badge" class="badge badge-success">Score: --/100</span>
+            </div>
+            <div class="posture-bar-wrap">
+              <div class="posture-track"><div id="posture-fill" class="posture-fill"></div></div>
+            </div>
+            <div id="recommendations-list" class="rec-list"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <h2>Active Security Policy Controls</h2>
+            <span class="badge badge-info">OWASP A07 / NIST SP 800-63B</span>
+          </div>
+          <div id="policy-grid" class="policy-grid"></div>
+        </div>
+      </section>
+
+      <!-- View: Security Alerts -->
+      <section id="view-alerts" class="page-section hidden">
+        <div class="card">
+          <div class="card-header card-header-wrap">
+            <div class="filter-pills" id="alert-filters" role="group" aria-label="Filter alerts by severity">
+              <button type="button" class="pill active" data-severity="">All</button>
+              <button type="button" class="pill" data-severity="CRITICAL">Critical</button>
+              <button type="button" class="pill" data-severity="HIGH">High</button>
+              <button type="button" class="pill" data-severity="MEDIUM">Medium</button>
+              <button type="button" class="pill" data-severity="LOW">Low</button>
+              <button type="button" class="pill" data-severity="INFO">Info</button>
+            </div>
+            <button type="button" class="btn btn-secondary btn-sm" id="mark-all-read-btn">Mark All Read</button>
+          </div>
+          <div id="alerts-container" class="alert-list"></div>
+        </div>
+      </section>
+
+      <!-- View: Audit Logs -->
+      <section id="view-audit" class="page-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <h2>Authentication Audit Trail</h2>
+            <span class="badge badge-neutral" id="audit-count-badge">0 events</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Time (UTC)</th>
+                  <th>Event</th>
+                  <th>Status</th>
+                  <th>Account / Input</th>
+                  <th>IP Address</th>
+                  <th>Details</th>
+                </tr>
+              </thead>
+              <tbody id="audit-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View: Active Sessions -->
+      <section id="view-sessions" class="page-section hidden">
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Active Sessions</h2>
+              <p class="card-desc">Session tokens are stored exclusively as SHA-256 hashes inside SQLite — raw tokens never persist server-side.</p>
+            </div>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="revoke-others-btn">Revoke Other Sessions</button>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Stored Token Hash</th>
+                  <th>IP Address</th>
+                  <th>Client</th>
+                  <th>Last Active</th>
+                  <th>Expires</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="sessions-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- View: Security Settings -->
+      <section id="view-settings" class="page-section hidden">
+        <div class="two-col-grid">
+          <div class="card">
+            <div class="card-header">
+              <h2>Two-Factor Authentication (TOTP)</h2>
+              <span id="mfa-status-badge" class="badge badge-warning">Disabled</span>
+            </div>
+            <p class="card-desc">
+              RFC 6238 time-based one-time passwords protect your account even if your password is compromised.
+            </p>
+            <div id="mfa-settings-body"></div>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Change Account Password</h2>
+              <span class="badge badge-info">Fresh Salt</span>
+            </div>
+            <form id="change-pw-form" class="stacked-form" novalidate>
+              <div class="field">
+                <label for="cpw-current">Current Password</label>
+                <input id="cpw-current" type="password" autocomplete="current-password" required>
+              </div>
+              <div class="field">
+                <label for="cpw-new">New Strong Password</label>
+                <input id="cpw-new" type="password" autocomplete="new-password" required>
+                <div class="strength-meta">
+                  <span id="cpw-strength-label">Enter new password</span>
+                  <span id="cpw-strength-entropy" class="mono-sm">0 bits</span>
+                </div>
+              </div>
+              <div class="field">
+                <label for="cpw-confirm">Confirm New Password</label>
+                <input id="cpw-confirm" type="password" autocomplete="new-password" required>
+              </div>
+              <button type="submit" class="btn btn-primary">Update Password &amp; Revoke Other Sessions</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- View: Backend & Users (Admin Proof of Work) -->
+      <section id="view-backend" class="page-section hidden">
+        <div id="db-stats-grid" class="kpi-grid kpi-grid-compact"></div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Backend User Records (SQLite Proof of Work)</h2>
+              <p class="card-desc">Demonstrates per-user cryptographic salts and memory-hard scrypt hashes — plaintext passwords are never stored.</p>
+            </div>
+            <span class="badge badge-success" id="db-engine-badge">SQLite 3 WAL</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>User</th>
+                  <th>Role</th>
+                  <th>2FA</th>
+                  <th>Status / Attempts</th>
+                  <th>Salted scrypt Hash Preview</th>
+                  <th>Salt Preview</th>
+                  <th>Action</th>
+                </tr>
+              </thead>
+              <tbody id="admin-users-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="card-header">
+            <div>
+              <h2>Outbound Alert Notification Dispatch Log</h2>
+              <p class="card-desc">Simulated email / SIEM alert stream written to <code>logs/alert_notifications.log</code> for MEDIUM, HIGH, and CRITICAL events.</p>
+            </div>
+            <span class="badge badge-warning">SIEM Feed</span>
+          </div>
+          <pre id="notifications-log-box" class="log-terminal">No outbound alerts recorded yet.</pre>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/app.js"></script>
+</body>
+</html>
