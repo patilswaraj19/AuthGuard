@@ -63,7 +63,6 @@ META = {
     "solution_headline": "A secure login system with strong authentication, validation, and real-time security alerts.",
     "student": "Swaraj  [Add Full Name / Roll No. if required]",
     "repo_placeholder": "https://github.com/patilswaraj19/AuthGuard",
-    "tutorial_link": "https://drive.google.com/file/d/1doZt1EjW9eK9fuBrtco3Nn_VzwkS3fbR/view?usp=drive_link",
     "date": "December 2026",
     "version": "v1.0.0",
 }
@@ -518,8 +517,7 @@ def build_docx() -> None:
     _docx_callout(
         doc,
         "GitHub Repository Link",
-        f"Repository URL : {META['repo_placeholder']}\n"
-        f"Tutorial Video : {META['tutorial_link']}",
+        f"Repository URL : {META['repo_placeholder']}",
         bg_hex=GREEN_BG,
         accent_hex=GREEN,
     )
@@ -765,8 +763,7 @@ def build_pdf() -> None:
     pdf_h1("7. Open Source Repository")
     pdf_callout(
         "GitHub Repository Link",
-        f"<b>Repository URL:</b> {META['repo_placeholder']}<br/>"
-        f"<b>Tutorial Video:</b> {META['tutorial_link']}",
+        f"<b>Repository URL:</b> {META['repo_placeholder']}",
         bg=GREEN_BG,
         accent=GREEN,
     )
