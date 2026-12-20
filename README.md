@@ -110,15 +110,12 @@ python scripts/generate_report.py
 
 ---
 
-## Publishing to GitHub
+## GitHub Repository
+
+- **Source Code:** https://github.com/patilswaraj19/AuthGuard
 
 ```bash
-git init
-git add .
-git commit -m "Initial commit: AuthGuard Authentication Security System"
-git branch -M main
-git remote add origin https://github.com/<your-username>/authguard-authentication-security.git
-git push -u origin main
+git clone https://github.com/patilswaraj19/AuthGuard.git
+cd AuthGuard
+python app.py
 ```
-
-After pushing, replace the placeholder repository URL inside `docs/AuthGuard_Project_Report.docx` / `scripts/generate_report.py` with your real GitHub link and regenerate the reports.

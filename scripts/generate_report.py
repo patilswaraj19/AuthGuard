@@ -62,7 +62,7 @@ META = {
     "problem_headline": "Weak login systems allow unauthorized access due to lack of proper validation.",
     "solution_headline": "A secure login system with strong authentication, validation, and real-time security alerts.",
     "student": "Swaraj  [Add Full Name / Roll No. if required]",
-    "repo_placeholder": "https://github.com/<your-github-username>/authguard-authentication-security",
+    "repo_placeholder": "https://github.com/patilswaraj19/AuthGuard",
     "tutorial_link": "https://drive.google.com/file/d/1doZt1EjW9eK9fuBrtco3Nn_VzwkS3fbR/view?usp=drive_link",
     "date": "December 2026",
     "version": "v1.0.0",
@@ -514,10 +514,10 @@ def build_docx() -> None:
 
     # ---------------- SECTION 7 ----------------
     _docx_heading(doc, "7. Open Source Repository")
-    _docx_para(doc, "Upload this complete project folder to your GitHub account and replace the placeholder URL below with your live repository link before final submission. Follow the internship tutorial video for creating and publishing a GitHub repository.")
+    _docx_para(doc, "The complete open-source project code, automated security test suite, architecture diagrams, and documentation are hosted publicly on GitHub at the link below.")
     _docx_callout(
         doc,
-        "GitHub Repository Link (Replace With Your Live URL Before Submitting)",
+        "GitHub Repository Link",
         f"Repository URL : {META['repo_placeholder']}\n"
         f"Tutorial Video : {META['tutorial_link']}",
         bg_hex=GREEN_BG,
@@ -764,7 +764,7 @@ def build_pdf() -> None:
     # ---------------- SECTION 7 ----------------
     pdf_h1("7. Open Source Repository")
     pdf_callout(
-        "GitHub Repository Link (Replace With Your Live URL Before Submitting)",
+        "GitHub Repository Link",
         f"<b>Repository URL:</b> {META['repo_placeholder']}<br/>"
         f"<b>Tutorial Video:</b> {META['tutorial_link']}",
         bg=GREEN_BG,
